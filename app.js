@@ -147,7 +147,7 @@
     cur().files = { fotos, anexos, rel };
     const f = an[0], l = an[an.length - 1];
     const card = (a, lbl) => { const v = isoMid(a.iso); return `<div class="n-cc" style="background:${ST_SOFT[a.status] || 'var(--surface-2)'}"><small>${lbl} · ${esc(fmtDate(a.data))}</small>
-      <div class="cbig" style="color:${ST_HEX[a.status] || 'var(--fg)'}">${v != null ? v : '—'}<span>ISO meio</span></div><span class="codes">${esc(a.iso || '—')}</span>${pill(a.status)}<span class="ct">${esc(a.contaminante || 'Sem contaminantes')}</span></div>`; };
+      <div class="cbig" style="color:${ST_HEX[a.status] || 'var(--fg)'}">${v != null ? v : '—'}<span>ISO</span></div><span class="codes">${esc(a.iso || '—')}</span>${pill(a.status)}<span class="ct">${esc(a.contaminante || 'Sem contaminantes')}</span></div>`; };
     let comp = '<div class="empty" style="padding:14px"><b>Sem análise de óleo</b>Toque em “Nova coleta” para registrar.</div>';
     if (an.length === 1) comp = `${card(f, 'Coleta inicial')}<p class="n-cmpnote plain">Faça uma nova coleta para comparar com a primeira.</p>`;
     else if (an.length > 1) {
@@ -223,8 +223,8 @@
   const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? null : n; };
   const isoParts = () => { const p = String(form.iso || '').split('/'); return [0, 1, 2].map(i => p[i] || ''); };
   const SECS = [
-    { id: 'maq', t: 'Máquina', req: true, ok: f => !!f.nome && !!f.tag, sum: f => [f.nome, f.tag && 'TAG ' + f.tag].filter(Boolean).join(' · ') || 'Nome, TAG, modelo e fabricante' },
     { id: 'du', t: 'Data e usuário', ok: f => !!f.data, sum: f => [fmtDate(f.data), f.tecnico].filter(Boolean).join(' · ') },
+    { id: 'maq', t: 'Máquina', req: true, ok: f => !!f.nome && !!f.tag, sum: f => [f.nome, f.tag && 'TAG ' + f.tag].filter(Boolean).join(' · ') || 'Nome, TAG, modelo e fabricante' },
     { id: 'med', t: 'Medições', ok: f => !!f.temperatura || !!f.pressao, sum: f => [f.temperatura && f.temperatura + ' °C', f.pressao && f.pressao + ' bar'].filter(Boolean).join(' · ') || 'Temperatura e pressão' },
     { id: 'oleo', t: 'Óleo e conexões', ok: f => !!f.tipoOleo, sum: f => [f.tipoOleo, f.volume && f.volume + ' L', f.tensao].filter(Boolean).join(' · ') || 'Tipo de óleo, volume, conexões e tensão' },
     { id: 'an', t: 'Análise de óleo', req: true, ok: f => !!f.status, sum: f => f.status ? [f.iso && 'ISO ' + f.iso, f.contaminante, f.status].filter(Boolean).join(' · ') : 'ISO 4406, contaminantes e status' },
@@ -279,7 +279,7 @@
         <div class="n-falta" id="falta"></div></header>
       <main class="n-pg n-form">${SECS.map(s => `<section class="n-acc${form.open === s.id ? ' open' : ''}" id="acc_${s.id}">
         <button type="button" class="hd" data-act="acc" data-s="${s.id}" aria-expanded="${form.open === s.id}"><span class="ck" aria-hidden="true">✓</span>
-          <span class="t"><b>${s.t}${s.req ? '<em>obrigatório</em>' : ''}</b><small id="sum_${s.id}"></small></span><span class="chev" aria-hidden="true">›</span></button>
+          <span class="t"><b>${s.t}</b><small id="sum_${s.id}"></small></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="bd"><div><div class="in">${body[s.id]}</div></div></div></section>`).join('')}
         ${m ? (v.confirm ? `<div class="card" style="display:block;cursor:default;margin-top:6px"><b>Excluir a máquina e todas as análises dela?</b><br><span style="color:var(--muted)">Fotos e relatório continuam na pasta do SharePoint.</span><div class="two" style="margin-top:10px"><button class="btn out" data-act="cancelDel">Cancelar</button><button class="btn danger" data-act="delMaquina">Excluir</button></div></div>` : '<button class="btn danger" style="margin-top:6px" data-act="askDel">Excluir máquina</button>') : ''}
       </main>

@@ -77,7 +77,7 @@
         doc.setFillColor(245, 247, 251); doc.roundedRect(x, y, bw, bh, 2.5, 2.5, 'F');
         doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...GREY); doc.text(lbl.toUpperCase() + '  ·  ' + fmt(a.data), x + 4, y + 6);
         const v = mid(a.iso); doc.setFontSize(22); doc.setTextColor(...(STATUS[a.status] || INK)); doc.text(v != null ? String(v) : '—', x + 4, y + 17);
-        doc.setFontSize(8); doc.setTextColor(...GREY); doc.text('ISO · código do meio', x + 16, y + 16);
+        doc.setFontSize(8); doc.setTextColor(...GREY); doc.text('ISO', x + 16, y + 16);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...INK); doc.text('ISO 4406: ' + (a.iso || '—'), x + 4, y + 23);
         doc.text(doc.splitTextToSize('Contaminantes: ' + (a.contaminante || '—'), bw - 8)[0], x + 4, y + 27.5);
         pill(a.status, x + bw - (doc.getTextWidth(a.status || '') + 7) - 4, y + 7);
