@@ -166,7 +166,7 @@
       .map(([a, b]) => `<div><small>${a}</small><b>${esc(b || '—')}</b></div>`).join('');
     const open = cur().dadosOpen;
     return nHeader(cli ? cli.nome : 'Máquina', m.nome, 'editMaquina', tagChip(m.tag)) + `<main class="n-pg">
-      <section class="n-cmp"><div class="n-cmph"><h2>${an.length > 1 ? 'Comparativo' : 'Análise de óleo'}</h2><small>${an.length} ${an.length === 1 ? 'análise' : 'análises'}</small></div>${comp}</section>
+      ${an.length ? '' : '<div class="empty" style="padding:24px 10px"><b>Sem análise de óleo</b>Toque em “Nova coleta” para registrar.</div>'}
       <div class="n-pdfrow"><button class="btn g" data-act="verPdf" ${rel.length ? '' : 'disabled'}>${rel.length ? 'Ver relatório da máquina (PDF)' : 'Relatório ainda não gerado'}</button><button class="btn out" data-act="regerarPdf" aria-label="Gerar o relatório novamente">↻</button></div>
       ${an.length ? `<div class="n-sec"><h2>Histórico de análise de óleo</h2><small>${an.length}</small></div>
         ${an.length > 1 ? `<div class="n-hchart">${lightChart(an)}</div>` : ''}<div class="n-hist">${hist}</div>` : ''}
