@@ -1,6 +1,6 @@
 # Cadastro de Máquinas · Triple R · PROativa · versão 2
 
-**Endereço do app:** https://proativaeng.github.io/cadastro-maquinas/
+**Endereço do app:** https://tripler-brasil.github.io/registro-visitas-tecnicas/
 
 ## Para que serve
 
