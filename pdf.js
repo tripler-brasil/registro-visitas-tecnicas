@@ -52,8 +52,9 @@
 
     // Dados da máquina
     const rows = [
+      ['Cadastro', [fmt(m.data), m.tecnico].filter(Boolean).join(' · ')],
       ['Cliente', c ? c.nome : ''], ['Máquina', m.nome], ['TAG', m.tag], ['Modelo / Fabricante', [m.modelo, m.fabricante].filter(Boolean).join(' / ')],
-      ['Cadastro', [fmt(m.data), m.tecnico].filter(Boolean).join(' · ')], ['Temperatura', m.temperatura ? m.temperatura + ' °C' : ''], ['Pressão', m.pressao ? m.pressao + ' bar' : ''],
+      ['Temperatura', m.temperatura ? m.temperatura + ' °C' : ''], ['Pressão', m.pressao ? m.pressao + ' bar' : ''],
       ['Tipo de óleo', m.tipoOleo], ['Volume de óleo', m.volume ? m.volume + ' L' : ''], ['Conexão de pressão', m.conexaoPressao], ['Conexão de retorno', m.conexaoRetorno], ['Tensão', m.tensao]
     ];
     const cw = 58, rh = 7;
@@ -67,31 +68,10 @@
     });
     doc.rect(M, y0, W - 2 * M, y - y0); y += 9;
 
-    // Análise de óleo: comparativo da coleta inicial com a última
+    // Análise de óleo: histórico de todas as análises (a primeira é a coleta inicial)
     if (first) {
-      title(an.length > 1 ? 'Análise de óleo · comparativo' : 'Análise de óleo · coleta inicial');
-      const boxes = an.length > 1 ? [['Coleta inicial', first], ['Última coleta', last]] : [['Coleta inicial', first]];
-      const bw = an.length > 1 ? (W - 2 * M - 8) / 2 : W - 2 * M, bh = 30; need(bh + 4);
-      boxes.forEach(([lbl, a], i) => {
-        const x = M + i * (bw + 8);
-        doc.setFillColor(245, 247, 251); doc.roundedRect(x, y, bw, bh, 2.5, 2.5, 'F');
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...GREY); doc.text(lbl.toUpperCase() + '  ·  ' + fmt(a.data), x + 4, y + 6);
-        const v = mid(a.iso); doc.setFontSize(22); doc.setTextColor(...(STATUS[a.status] || INK)); doc.text(v != null ? String(v) : '—', x + 4, y + 17);
-        doc.setFontSize(8); doc.setTextColor(...GREY); doc.text('ISO', x + 16, y + 16);
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...INK); doc.text('ISO 4406: ' + (a.iso || '—'), x + 4, y + 23);
-        doc.text(doc.splitTextToSize('Contaminantes: ' + (a.contaminante || '—'), bw - 8)[0], x + 4, y + 27.5);
-        pill(a.status, x + bw - (doc.getTextWidth(a.status || '') + 7) - 4, y + 7);
-      });
-      y += bh + 5;
-      if (an.length > 1) {
-        const d = (mid(last.iso) != null && mid(first.iso) != null) ? mid(last.iso) - mid(first.iso) : null;
-        if (d != null) {
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
-          doc.setTextColor(...(d > 0 ? STATUS['Crítico'] : d < 0 ? STATUS['Normal'] : GREY));
-          doc.text(d > 0 ? `A contaminação subiu ${d} código(s) desde a coleta inicial.` : d < 0 ? `A contaminação caiu ${-d} código(s) desde a coleta inicial.` : 'ISO igual à da coleta inicial.', M, y); y += 7;
-        }
-        // Histórico de todas as análises
-        title('Histórico de análises');
+      {
+        title('Análise de óleo');
         const cols = [M + 3, M + 32, M + 62, M + 140];
         need(8); doc.setFillColor(238, 240, 250); doc.rect(M, y - 4.5, W - 2 * M, 7, 'F');
         doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...GREY);

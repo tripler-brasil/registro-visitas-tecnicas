@@ -164,20 +164,22 @@
     const dados = [['Modelo', m.modelo], ['Fabricante', m.fabricante], ['Cadastro', fmtDate(m.data)], ['Usuário', m.tecnico], ['Temperatura', m.temperatura && m.temperatura + ' °C'], ['Pressão', m.pressao && m.pressao + ' bar'],
       ['Tipo de óleo', m.tipoOleo], ['Volume de óleo', m.volume && m.volume + ' L'], ['Conexão de pressão', m.conexaoPressao], ['Conexão de retorno', m.conexaoRetorno], ['Tensão', m.tensao]]
       .map(([a, b]) => `<div><small>${a}</small><b>${esc(b || '—')}</b></div>`).join('');
-    const open = cur().dadosOpen;
-    return nHeader(cli ? cli.nome : 'Máquina', m.nome, 'editMaquina', tagChip(m.tag)) + `<main class="n-pg">
-      ${an.length ? '' : '<div class="empty" style="padding:24px 10px"><b>Sem análise de óleo</b>Toque em “Nova coleta” para registrar.</div>'}
-      <div class="n-pdfrow"><button class="btn g" data-act="verPdf" ${rel.length ? '' : 'disabled'}>${rel.length ? 'Ver relatório da máquina (PDF)' : 'Relatório ainda não gerado'}</button><button class="btn out" data-act="regerarPdf" aria-label="Gerar o relatório novamente">↻</button></div>
-      ${an.length ? `<div class="n-sec"><h2>Histórico de análise de óleo</h2><small>${an.length}</small></div>
-        ${an.length > 1 ? `<div class="n-hchart">${lightChart(an)}</div>` : ''}<div class="n-hist">${hist}</div>` : ''}
-      <section class="n-dados${open ? ' open' : ''}"><button class="hd" data-act="dados" aria-expanded="${!!open}">Dados da máquina<span class="chev" aria-hidden="true">›</span></button>
+    const open = cur().dadosOpen, anOpen = !cur().anFechado;
+    const dadosSec = `<section class="n-dados${open ? ' open' : ''}"><button class="hd" data-act="dados" aria-expanded="${!!open}">Dados da máquina<span class="chev" aria-hidden="true">›</span></button>
         <div class="bd"><div><div class="in"><div class="kv">${dados}</div>
           ${m.observacoes ? `<div class="obsx"><small>Observações</small>${esc(m.observacoes).replace(/\n/g, '<br>')}</div>` : ''}
           <div class="sec">Fotos (${fotos.length})</div>
           ${fotos.length ? `<div class="photos">${fotos.map((x, i) => `<div class="ph"><img data-thumb="${i}" alt="${esc(x.name)}"></div>`).join('')}</div>` : '<span style="color:var(--muted)">Sem fotos.</span>'}
           <div class="sec">Anexos (${anexos.length})</div>
           <div class="files">${anexos.map((x, i) => `<div class="file"><span>${esc(x.name)}</span><button data-act="verAnexo" data-i="${i}" style="color:var(--brand)">Abrir</button></div>`).join('') || '<span style="color:var(--muted)">Sem anexos.</span>'}</div>
-        </div></div></div></section>
+        </div></div></div></section>`;
+    // Análise de óleo: gráfico + histórico, que também abre e fecha (começa aberta)
+    const anSec = `<section class="n-dados n-anal${anOpen ? ' open' : ''}"><button class="hd" data-act="analise" aria-expanded="${anOpen}">Análise de óleo<small class="cnt">${an.length} ${an.length === 1 ? 'análise' : 'análises'}</small><span class="chev" aria-hidden="true">›</span></button>
+        <div class="bd"><div><div class="in">${an.length ? `${an.length > 1 ? `<div class="n-hchart">${lightChart(an)}</div>` : ''}<div class="n-hist">${hist}</div>` : '<div class="empty" style="padding:14px 6px"><b>Sem análise de óleo</b>Toque em “Nova coleta” para registrar.</div>'}</div></div></div></section>`;
+    return nHeader(cli ? cli.nome : 'Máquina', m.nome, 'editMaquina', tagChip(m.tag)) + `<main class="n-pg">
+      <div class="n-pdfrow"><button class="btn g" data-act="verPdf" ${rel.length ? '' : 'disabled'}>${rel.length ? 'Ver relatório da máquina (PDF)' : 'Relatório ainda não gerado'}</button><button class="btn out" data-act="regerarPdf" aria-label="Gerar o relatório novamente">↻</button></div>
+      ${dadosSec}
+      ${anSec}
       </main><button class="n-fab g" data-go="coletaForm" data-maq="${esc(m.appId)}">${PLUS}<span class="lbl">Nova coleta</span></button>`;
   }
   function lightChart(an) {
@@ -513,6 +515,7 @@
       case 'clearq': e.preventDefault(); v.q = ''; { const q = document.getElementById('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } return;
       case 'clearmq': e.preventDefault(); v.mq = ''; { const q = document.getElementById('mq'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } return;
       case 'dados': v.dadosOpen = !v.dadosOpen; t.parentElement.classList.toggle('open', v.dadosOpen); t.setAttribute('aria-expanded', v.dadosOpen); return;
+      case 'analise': v.anFechado = !v.anFechado; t.parentElement.classList.toggle('open', !v.anFechado); t.setAttribute('aria-expanded', !v.anFechado); return;
       case 'acc': readForm(); return openSec(form.open === d.s ? '' : d.s);
       case 'inc': case 'dec': {
         readForm(); const k = d.k2; const cur0 = num(form[k]); const def = k === 'temperatura' ? 50 : 150;

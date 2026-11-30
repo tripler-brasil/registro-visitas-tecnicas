@@ -349,3 +349,9 @@ mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
 .n-anim .n-cmp,.n-anim .n-hi,.n-anim .n-dados{animation:nrise .45s cubic-bezier(.2,.8,.2,1) both}
 /* Correção: o miolo das partes da ficha usava a mesma classe dos campos antigos (.in) e ganhava uma borda colada no primeiro campo */
 .n-acc .in,.n-dados .in{border:0;background:none;border-radius:0;box-shadow:none}
+
+/* Análise de óleo como bloco que abre e fecha, igual aos dados da máquina */
+.n-anal .hd .cnt{margin-left:auto;margin-right:10px;font:600 12.5px var(--text);color:var(--pend)}
+.n-anal .n-hchart{background:var(--surface-2);margin-top:2px}
+.n-anal .n-hi .box{background:var(--surface-2)}
+.n-anal .n-hi .rail i{border-color:var(--surface)}
