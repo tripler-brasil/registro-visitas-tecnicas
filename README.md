@@ -2,7 +2,7 @@
 
 **Endereço do app:** https://tripler-brasil.github.io/registro-visitas-tecnicas/
 
-## Para que serve
+## Resumo
 
 O app reúne num só lugar o registro com dados das máquinas e equipamentos de clientes bem como o histórico das coletas de óleo feitas nessas máquinas.
 
