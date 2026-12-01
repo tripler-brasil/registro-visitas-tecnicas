@@ -110,14 +110,6 @@
       }
     }
 
-    // Assinaturas
-    if (y > 255) newPage();
-    y = Math.max(y + 10, 258);
-    doc.setDrawColor(...INK); doc.setLineWidth(0.3);
-    doc.line(M, y, M + 75, y); doc.line(W - M - 75, y, W - M, y);
-    doc.setFontSize(9); doc.setTextColor(...GREY); doc.setFont('helvetica', 'normal');
-    doc.text('Usuário: ' + ((last && last.tecnico) || m.tecnico || ''), M, y + 5); doc.text('Responsável', W - M - 75, y + 5);
-
     // Rodapé
     const pages = doc.getNumberOfPages();
     for (let p = 1; p <= pages; p++) {

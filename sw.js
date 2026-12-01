@@ -1,6 +1,6 @@
 // Service worker: guarda o app (e as bibliotecas da CDN) para abrir sem internet.
 // As chamadas do microsoft Graph e o login não passam pelo cache
-const CACHE = 'cm2-1'; // v2: cache próprio, separado da v1
+const CACHE = 'cm2-2'; // v2: cache próprio, separado da v1
 const CORE = ['./', 'index.html', 'styles.css', 'config.js', 'data.js', 'pdf.js', 'app.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-h.png', 'icons/logo-v.png'];
 

@@ -143,7 +143,9 @@
     const files = await D.filesOf(m.appId);
     const fotos = mergeFiles(m.fotos, files.filter(f => f.kind === 'fotos'));
     const anexos = mergeFiles(m.anexos, files.filter(f => f.kind === 'anexos'));
-    const rel = mergeFiles(m.relatorio, files.filter(f => f.kind === 'relatorio'));
+    // Relatório: só o mais recente. Um gerado agora (ainda não enviado) vale mais que a versão do SharePoint.
+    const relNovo = files.filter(f => f.kind === 'relatorio' && !f.uploaded).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')).slice(-1);
+    const rel = relNovo.length ? relNovo.map(l => ({ name: l.name, path: l.path, key: l.key })) : mergeFiles(m.relatorio, files.filter(f => f.kind === 'relatorio')).slice(-1);
     cur().files = { fotos, anexos, rel };
     const f = an[0], l = an[an.length - 1];
     const card = (a, lbl) => { const v = isoMid(a.iso); return `<div class="n-cc" style="background:${ST_SOFT[a.status] || 'var(--surface-2)'}"><small>${lbl} · ${esc(fmtDate(a.data))}</small>
@@ -164,7 +166,7 @@
     const dados = [['Modelo', m.modelo], ['Fabricante', m.fabricante], ['Cadastro', fmtDate(m.data)], ['Usuário', m.tecnico], ['Temperatura', m.temperatura && m.temperatura + ' °C'], ['Pressão', m.pressao && m.pressao + ' bar'],
       ['Tipo de óleo', m.tipoOleo], ['Volume de óleo', m.volume && m.volume + ' L'], ['Conexão de pressão', m.conexaoPressao], ['Conexão de retorno', m.conexaoRetorno], ['Tensão', m.tensao]]
       .map(([a, b]) => `<div><small>${a}</small><b>${esc(b || '—')}</b></div>`).join('');
-    const open = cur().dadosOpen, anOpen = !cur().anFechado;
+    const open = cur().dadosOpen, anOpen = !!cur().anOpen; // as duas seções começam minimizadas
     const dadosSec = `<section class="n-dados${open ? ' open' : ''}"><button class="hd" data-act="dados" aria-expanded="${!!open}">Dados da máquina<span class="chev" aria-hidden="true">›</span></button>
         <div class="bd"><div><div class="in"><div class="kv">${dados}</div>
           ${m.observacoes ? `<div class="obsx"><small>Observações</small>${esc(m.observacoes).replace(/\n/g, '<br>')}</div>` : ''}
@@ -173,7 +175,7 @@
           <div class="sec">Anexos (${anexos.length})</div>
           <div class="files">${anexos.map((x, i) => `<div class="file"><span>${esc(x.name)}</span><button data-act="verAnexo" data-i="${i}" style="color:var(--brand)">Abrir</button></div>`).join('') || '<span style="color:var(--muted)">Sem anexos.</span>'}</div>
         </div></div></div></section>`;
-    // Análise de óleo: gráfico + histórico, que também abre e fecha (começa aberta)
+    // Análise de óleo: gráfico + histórico, que também abre e fecha (começa minimizada)
     const anSec = `<section class="n-dados n-anal${anOpen ? ' open' : ''}"><button class="hd" data-act="analise" aria-expanded="${anOpen}">Análise de óleo<small class="cnt">${an.length} ${an.length === 1 ? 'análise' : 'análises'}</small><span class="chev" aria-hidden="true">›</span></button>
         <div class="bd"><div><div class="in">${an.length ? `${an.length > 1 ? `<div class="n-hchart">${lightChart(an)}</div>` : ''}<div class="n-hist">${hist}</div>` : '<div class="empty" style="padding:14px 6px"><b>Sem análise de óleo</b>Toque em “Nova coleta” para registrar.</div>'}</div></div></div></section>`;
     return nHeader(cli ? cli.nome : 'Máquina', m.nome, 'editMaquina', tagChip(m.tag)) + `<main class="n-pg">
@@ -427,8 +429,11 @@
     const blobs = []; for (const f of fotos) { try { const b = await D.fileBlob(f); if (b) blobs.push(b); } catch (e) { } }
     const pdf = await window.Relatorio.build({ maquina: m, cliente: cli, analises: an, fotos: blobs });
     const pasta = m.pasta || `${safe(cli && cli.nome)}/${safe(m.nome)} - ${safe(m.tag)}`;
-    const name = `relatorio_${slug(m.tag || m.nome)}.pdf`;
-    await D.addFile(m.appId, 'relatorio', name, `${pasta}/${name}`, pdf);
+    const name = `relatorio_${slug(m.tag || m.nome)}.pdf`, path = `${pasta}/${name}`;
+    // O relatório novo substitui o antigo: apaga as versões anteriores (também as de outro nome, se a TAG ou o nome mudou).
+    const antigos = mergeFiles(m.relatorio, files.filter(f => f.kind === 'relatorio')).filter(f => f.path !== path);
+    for (const f of antigos) await D.removeFile(m.appId, f);
+    await D.addFile(m.appId, 'relatorio', name, path, pdf);
   }
 
   // ----- visualizador -----
@@ -515,7 +520,7 @@
       case 'clearq': e.preventDefault(); v.q = ''; { const q = document.getElementById('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } return;
       case 'clearmq': e.preventDefault(); v.mq = ''; { const q = document.getElementById('mq'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } return;
       case 'dados': v.dadosOpen = !v.dadosOpen; t.parentElement.classList.toggle('open', v.dadosOpen); t.setAttribute('aria-expanded', v.dadosOpen); return;
-      case 'analise': v.anFechado = !v.anFechado; t.parentElement.classList.toggle('open', !v.anFechado); t.setAttribute('aria-expanded', !v.anFechado); return;
+      case 'analise': v.anOpen = !v.anOpen; t.parentElement.classList.toggle('open', v.anOpen); t.setAttribute('aria-expanded', v.anOpen); return;
       case 'acc': readForm(); return openSec(form.open === d.s ? '' : d.s);
       case 'inc': case 'dec': {
         readForm(); const k = d.k2; const cur0 = num(form[k]); const def = k === 'temperatura' ? 50 : 150;
