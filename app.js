@@ -47,9 +47,9 @@
       ${sub ? `<div class="sub">${sub}</div>` : ''}
       ${opts.nosync ? '' : `<div class="n-sync" id="syncbar"></div>`}</header>`;
   }
-  function nHeader(kicker, title, edit, extra) {
+  function nHeader(kicker, title, edit, extra, tog) {
     return `<header class="n-top"><div class="n-ph"><button class="n-back" data-act="back" aria-label="Voltar">‹</button>
-      <div class="t"><small>${esc(kicker)}</small><h1>${esc(title)}</h1>${extra || ''}</div>${edit ? `<button class="n-ed" data-act="${edit}" aria-label="Editar">✎</button>` : ''}</div>
+      <div class="t"><small>${esc(kicker)}</small>${tog ? `<div class="n-tl"><h1>${esc(title)}</h1>${tog}</div>` : `<h1>${esc(title)}</h1>`}${extra || ''}</div>${edit ? `<button class="n-ed" data-act="${edit}" aria-label="Editar">✎</button>` : ''}</div>
       <div class="n-sync" id="syncbar"></div></header>`;
   }
   function paintSync() {
@@ -117,10 +117,14 @@
         <span class="t"><b>${esc(m.nome)}</b>${tagChip(m.tag)}<small>${l ? 'Última análise: ' + esc(fmtDate(l.data)) + comp : 'Nenhuma análise ainda'}</small></span>
         <span class="r">${pill(l && l.status)}${spark(an)}</span></button>`;
     }).join('');
-    const chips = [c.contato, c.telefone, c.cnpj && 'CNPJ ' + c.cnpj].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
-    const mq = cur().mq || '';
-    return nHeader([c.cidade, c.uf].filter(Boolean).join(' – ') || 'Cliente', c.nome, 'editCliente') + `<main class="n-pg">
-      ${chips ? `<div class="n-chips">${chips}</div>` : ''}
+    // Dados do cliente: card que abre pela seta ao lado do nome (começa fechado)
+    const cd = [['CNPJ', c.cnpj], ['Cidade / UF', [c.cidade, c.uf].filter(Boolean).join(' – ')], ['Contato', c.contato], ['Telefone', c.telefone], ['E-mail', c.email]]
+      .filter(([, b]) => b).map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join('');
+    const cOpen = !!cur().cliOpen, mq = cur().mq || '';
+    const tog = `<button class="n-tog${cOpen ? ' open' : ''}" data-act="cliDados" aria-expanded="${cOpen}" aria-controls="cliDados" aria-label="Dados do cliente"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    return nHeader([c.cidade, c.uf].filter(Boolean).join(' – ') || 'Cliente', c.nome, 'editCliente', '', tog) + `<main class="n-pg">
+      <div class="n-clix${cOpen ? ' open' : ''}" id="cliDados"><div><section class="n-dados"><div class="in"><div class="sec">Dados do cliente</div>${cd ? `<div class="kv">${cd}</div>` : '<span style="color:var(--muted)">Nenhum dado além do nome. Toque no lápis para completar.</span>'}</div></section></div></div>
+      <hr class="n-div">
       ${ms.length > 2 ? `<label class="n-search${mq ? ' has' : ''}">${SEARCH}<input id="mq" type="search" placeholder="Buscar máquina ou TAG deste cliente" value="${esc(mq)}" autocomplete="off" aria-label="Buscar máquina ou TAG deste cliente"><button class="x" data-act="clearmq" aria-label="Limpar busca">✕</button></label>` : ''}
       <div class="n-sec"><h2>Máquinas</h2><small>${ms.length}</small></div>
       ${rows || '<div class="empty"><b>Nenhuma máquina cadastrada</b>Toque em “Nova máquina”.</div>'}</main>
@@ -520,6 +524,7 @@
       case 'clearq': e.preventDefault(); v.q = ''; { const q = document.getElementById('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); } return;
       case 'clearmq': e.preventDefault(); v.mq = ''; { const q = document.getElementById('mq'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } return;
       case 'dados': v.dadosOpen = !v.dadosOpen; t.parentElement.classList.toggle('open', v.dadosOpen); t.setAttribute('aria-expanded', v.dadosOpen); return;
+      case 'cliDados': { v.cliOpen = !v.cliOpen; t.classList.toggle('open', v.cliOpen); t.setAttribute('aria-expanded', v.cliOpen); const b = document.getElementById('cliDados'); if (b) b.classList.toggle('open', v.cliOpen); return; }
       case 'analise': v.anOpen = !v.anOpen; t.parentElement.classList.toggle('open', v.anOpen); t.setAttribute('aria-expanded', v.anOpen); return;
       case 'acc': readForm(); return openSec(form.open === d.s ? '' : d.s);
       case 'inc': case 'dec': {

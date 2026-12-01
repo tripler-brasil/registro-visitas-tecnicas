@@ -355,3 +355,16 @@ mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
 .n-anal .n-hchart{background:var(--surface-2);margin-top:2px}
 .n-anal .n-hi .box{background:var(--surface-2)}
 .n-anal .n-hi .rail i{border-color:var(--surface)}
+
+/* Cliente: seta ao lado do nome abre o card com os dados do cliente */
+.n-tl{display:flex;align-items:center;gap:8px;min-width:0}
+.n-tl h1{min-width:0}
+.n-tog{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--brand);display:grid;place-items:center;cursor:pointer;flex:none;padding:0;transition:transform .3s,background .2s}
+.n-tog.open{transform:rotate(180deg);background:var(--tint)}
+.n-clix{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.n-clix.open{grid-template-rows:1fr}
+.n-clix>div{overflow:hidden;min-height:0}
+.n-clix .n-dados{margin:8px 0 4px}
+.n-clix .in{padding:14px 16px 16px}
+.n-clix .sec{margin:0;font:800 15px var(--display);color:var(--fg);text-transform:none;letter-spacing:0}
+.n-div{border:0;border-top:1px solid var(--line);margin:14px 0 0}
