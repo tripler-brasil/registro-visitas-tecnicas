@@ -1,6 +1,6 @@
 {
-  "name": "Cadastro de Máquinas · Triple R PROativa",
-  "short_name": "Máquinas",
+  "name": "Cadastro de Máquinas · Demonstração",
+  "short_name": "Máquinas Demo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
