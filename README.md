@@ -1,27 +1,48 @@
-# Registro de Máquinas em Visitas Técnicas
+# Cadastro de Máquinas · Triple R · PROativa · versão 3
 
-**Endereço do app:** https://tripler-brasil.github.io/registro-visitas-tecnicas/
+## O que mudou da versão 2 para a 3
 
-## Resumo
+- **CNPJ único:** o cliente é identificado pelo CNPJ (ou CPF). O app confere os dígitos e não deixa cadastrar o mesmo número duas vezes; mostra o cliente que já existe. Se dois celulares sem internet cadastrarem a mesma empresa, a tela inicial avisa e permite juntar os cadastros.
+- **Máquina sem análise:** o cadastro da máquina tem só os dados técnicos (TAG, medições, óleo, conexões, fotos e anexos).
+- **Visita técnica:** na página do cliente, “Iniciar visita técnica” › escolher as máquinas › preencher cada uma (ISO, ppm de água, mcp de verniz, status, observações, fotos com legenda e anexos) › revisar › finalizar. A visita fica salva como rascunho no celular e pode ser continuada depois.
+- **Relatórios em PDF:** visita de cada máquina, visita completa, histórico da máquina e relatório do cliente. As imagens começam na página 2, como “Imagem 1 – legenda”.
+- **Análises da versão 2:** na primeira vez, a tela inicial oferece “Trazer análises”. Cada coleta antiga vira a análise da máquina; coletas do mesmo cliente na mesma data viram uma visita. O contaminante antigo vai para as observações.
 
-O app reúne num só lugar o registro com dados das máquinas e equipamentos de clientes bem como o histórico das coletas de óleo feitas nessas máquinas.
+### Listas e pastas no SharePoint
 
-Em campo, o técnico registra cada coleta pelo celular, com as medições, o status da máquina, fotos e documentos. Ao salvar, o app gera o relatório em PDF e guarda tudo no SharePoint da empresa, organizado por cliente > máquina > coleta.
+- Listas: `FM_Clientes` e `FM_Maquinas` (as mesmas da v2), `FM_Visitas` e `FM_Analises` (novas, criadas automaticamente no primeiro acesso). `FM_Coletas` da v2 só é lida na importação e não é alterada.
+- Pastas: `Cliente/Máquina - TAG/Visitas/AAAA-MM-DD/` (fotos e relatório da visita da máquina), `Cliente/Visitas/AAAA-MM-DD/` (relatório da visita completa), `Cliente/Máquina - TAG/relatorio_TAG.pdf` (histórico) e `Cliente/relatorio_cliente_….pdf`.
 
+---
 
+## Referência da versão 2 (base desta versão)
 
-Qualquer pessoa com conta Microsoft da Triple R (`@trbrasil.onmicrosoft.com`). com acesso à pasta ADMINISTRATIVO \ ENGENHARIA \ CADASTRO DE MÁQUINAS.
+# Cadastro de Máquinas · Versão de demonstração
 
-## Instalação no celular
+Versão do app só para apresentar e treinar. É igual à versão oficial, com duas diferenças:
 
-Trata-se de uma aplicação PWA, instalado direto pelo navegador:
+- **Não pede login Microsoft.** Abre direto, com o usuário "Usuário demonstração".
+- **Não usa o SharePoint.** Tudo fica só no navegador de quem está usando. Nada do que for cadastrado aqui aparece na versão oficial, e vice-versa.
 
-- **Android:** abra o endereço do app no **Chrome** › toque no menu **⋮** › **Instalar app** ou clicando direto na notificação para instalar o como app.
-- **IOS:** abra o endereço no **Safari** › toque em **Compartilhar** › **Adicionar à Tela de Início**.
+## O que já vem cadastrado
 
-O ícone da Triple R aparece na tela do celular e o app abre em tela cheia, como qualquer outro aplicativo. Tanto no Android como no IOS o primeiro acesso deve ser feito online, após os dados do app fim salvos em memória LocalStorage reservada.
-Devido as limitações do sistema IOS, o gerenciamento de memória pode apagar os dados do app, obrigando a sempre manter-se on-line para usar a aplicação. O app sincroniza com o Sharepoint apenas enquanto conectado à internet.
-No Android, caso esteja desconectado, todos os dados ficam salvos em LocalStorage, e poderá ser sincronizado ao voltar a ficar on-line, no IOS funciona da mesma forma, porém a limitação do sistema IOS pode fazer com alguns dados sejam perdidos, nesse caso recomendo sempre usar on-line no IOS.
+Dados fictícios para mostrar o app funcionando:
 
-No computador, basta abrir o endereço no navegador.
+- **Metalúrgica Andrade** (Suzano/SP), com duas máquinas:
+  - **Prensa hidráulica 01:** três coletas, de Normal até Crítico, para mostrar o gráfico da ISO e a linha do tempo.
+  - **Injetora 03:** uma coleta Normal.
+- **Usina Serra Verde** (Piracicaba/SP), ainda sem máquinas.
 
+Dá para cadastrar clientes, máquinas e coletas, anexar fotos e gerar o relatório PDF normalmente. O botão **Sincronizar** simula o envio.
+
+## Voltar aos dados de exemplo
+
+Toque **duas vezes** nas iniciais no canto superior direito. Tudo o que foi feito na demonstração é apagado e os dados de exemplo voltam.
+
+## Publicar
+
+Suba o conteúdo desta pasta num repositório próprio do GitHub Pages, separado da versão oficial (por exemplo `cadastro-maquinas-demo`).
+
+Não é preciso registrar nada no Microsoft Entra. Pode ser instalada no celular do mesmo jeito que a versão oficial.
+
+Esta versão usa um banco e um cache próprios, então pode ficar instalada no mesmo celular que a versão oficial sem misturar os dados.
